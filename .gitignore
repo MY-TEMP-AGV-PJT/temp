@@ -1,0 +1,78 @@
+# ============================================================
+# OS / 에디터
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# ============================================================
+# STM32 펌웨어 (firmware/, STM32CubeIDE + CubeMX)
+# - .ioc, .project, .cproject, 링커 스크립트(*.ld)는 추적
+# ============================================================
+firmware/**/Debug/
+firmware/**/Release/
+firmware/**/.settings/language.settings.xml
+*.launch
+.metadata/
+.mxproject
+
+# C 빌드 산출물
+*.o
+*.obj
+*.d
+*.su
+*.cyclo
+*.a
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.lst
+
+# CMake / Make 빌드 디렉터리
+build/
+cmake-build-*/
+
+# ============================================================
+# 단위 테스트·커버리지·정적 분석 (Unity, gcov, cppcheck)
+# ============================================================
+*.gcno
+*.gcda
+*.gcov
+coverage/
+*.info
+cppcheck-report*.xml
+cppcheck-build/
+
+# ============================================================
+# Jetson Python 게이트웨이 (jetson/gateway_py, tools/)
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Jetson C 데몬 (jetson/gateway_c)
+*.out
+
+# ============================================================
+# 계측·로그 데이터 (candump, 로직 분석기, 주행 로그 덤프)
+# ============================================================
+*.log
+logs/
+*.sr
+
+# ============================================================
+# 로컬 설정·비밀 정보
+# ============================================================
+.env
+*.local
