@@ -727,11 +727,23 @@ flowchart LR
 |---|---|---|
 | CAN | CAN1 | PB8 (RX), PB9 (TX) |
 | 좌 모터 PWM / 우 모터 PWM | TIM2 CH1 / CH2 | PA0 / PA1 |
-| 모터 방향, STBY | GPIO | AIN1·AIN2·BIN1·BIN2·STBY에 GPIO 5개 |
-| 초음파 | GPIO (Trig) + 타이머 입력 캡처 (Echo) | 5V 허용 핀 또는 분압 필요 |
+| 모터 방향, STBY | GPIO | AIN1 PB0, AIN2 PA4, BIN1 PC1, BIN2 PC0, STBY PB10 |
+| 초음파 | GPIO (Trig) + TIM3 CH2 입력 캡처 (Echo) | PB4 (Trig), PC7 (Echo, 5V 허용 핀) |
 | IMU | I2C3 | PA8 (SCL), PC9 (SDA) |
 | 블루투스 HM-10 | USART1 | PA9 (TX), PA10 (RX), 서로 교차 연결 |
 | 디버그 로그 | USART2 (ST-LINK 가상 COM) | PA2, PA3 |
+
+### 4.7 실제 배선도
+
+![AGV Boost 배선도](docs/wiring-3d/wiring-diagram.png)
+
+- 모듈 사진은 GPT 이미지로 생성했으며, 배선은 핀 연결 데이터([wiring.js](docs/wiring-3d/wiring.js))로 그렸습니다. 모듈의 핀 위치는 실물 표기를 우선합니다.
+- 배터리는 AGV에 내장된 18650 3개를 사용합니다. 전원 분기 위치는 미확정입니다.
+- 3D 배선도는 저장소 폴더에서 다음 명령을 실행한 뒤 `http://localhost:8765`에서 확인합니다.
+
+```powershell
+python -m http.server 8765 --bind 127.0.0.1 --directory docs/wiring-3d
+```
 
 ---
 

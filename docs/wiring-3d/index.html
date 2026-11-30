@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGV Boost 3D 배선도</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1d2429; --sub:#5c6870; --line:#d3d9dd; --panel:#fbfcfc; --bench:#e4e8ea; --on:#12615f; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:grid; grid-template-columns:1fr 340px; background:var(--bench); color:var(--ink); font:14px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  #view { position:relative; min-width:0; overflow:hidden; }
+  canvas { display:block; touch-action:none; }
+  aside { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  header { padding:16px 16px 10px; }
+  h1 { font-size:18px; margin:0 0 2px; }
+  p { margin:0; color:var(--sub); }
+  .row { display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 12px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button:hover { border-color:var(--on); }
+  button:focus-visible { outline:2px solid var(--on); outline-offset:1px; }
+  button[aria-pressed=true] { background:var(--on); border-color:var(--on); color:#fff; }
+  #info { margin:0 16px 12px; padding:10px 12px; background:#eef2f2; border-radius:6px; min-height:66px; }
+  #info b { display:block; }
+  #list { overflow:auto; flex:1; border-top:1px solid var(--line); }
+  .w { width:100%; border:0; border-bottom:1px solid #edf0f1; border-radius:0; display:grid; grid-template-columns:14px 1fr; gap:10px; text-align:left; padding:8px 16px; }
+  .w.sel { background:#e2efee; }
+  .w i { width:14px; height:14px; border-radius:50%; margin-top:4px; border:1px solid #0003; }
+  .w small { color:var(--sub); display:block; }
+  .lbl { position:absolute; left:0; top:0; pointer-events:none; white-space:nowrap; font-size:12px; padding:1px 6px; border-radius:4px; background:#ffffffe6; border:1px solid var(--line); }
+  .lbl.pin { font-size:11px; padding:0 4px; background:#1d2429; color:#fff; border:0; }
+  #tip { position:absolute; left:12px; bottom:12px; background:#ffffffd9; padding:5px 10px; border-radius:6px; color:var(--sub); font-size:12px; }
+  #err { position:absolute; left:12px; top:12px; right:12px; background:#b3261e; color:#fff; padding:8px 12px; border-radius:6px; }
+  #err[hidden] { display:none; }
+  @media (max-width:800px) { body { grid-template-columns:1fr; grid-template-rows:55vh 1fr; } aside { border-left:0; border-top:1px solid var(--line); } }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main id="view"><div id="err" hidden></div><div id="tip">드래그: 회전 · 휠: 확대 · 오른쪽 드래그: 이동 · 선 또는 모듈 클릭: 상세</div></main>
+<aside>
+  <header><h1>AGV Boost 3D 배선도</h1><p id="count"></p></header>
+  <div class="row" id="groups"></div>
+  <div class="row"><button id="top">위에서 보기</button><button id="reset">처음 시점</button><button id="labels" aria-pressed="true">모듈 이름</button></div>
+  <div id="info"></div>
+  <div id="list"></div>
+</aside>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>
