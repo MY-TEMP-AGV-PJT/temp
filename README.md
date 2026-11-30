@@ -483,7 +483,6 @@
 | 3 | 저장 | SPI NAND 플래시 W25N01GV (1Gbit) | 1 | 최종 로그 저장 | SSD NAND와 유사 (배드 블록, ECC) | **미사용** (Jetson 저장으로 대체) |
 | 공통 | 도구 | 로직 분석기 (24MHz 8채널) | 1 | CAN·I2C 파형 디코딩 | 통신 문제 원인 분석 | PulseView 사용 |
 | 공통 | 도구 | 멀티미터 | 1 | 전압·단락·종단 저항(약 60Ω) 확인 | 배선 안전 확인 | |
-| 공통 | 기구 | 만능기판, 스탠드오프 | 1세트 | STM32·모듈 고정 | 주행 진동에 의한 선 빠짐 방지 | 장착 크기 실측 후 구매 |
 
 ### 3.3 부품 설명
 
@@ -550,15 +549,6 @@
 | 규격 | LM2596: 입력 최대 40V, 최대 3A, 150kHz, 조절형 출력 1.2-37V입니다.<br>MP1584: 입력 4.5-28V, 최대 3A, 최대 1.5MHz입니다. |
 | 구매 기준 | 출력을 5V로 설정할 수 있는 완성 모듈을 1개 구매합니다. |
 | 확인 사항 | STM32에 연결하기 전에 멀티미터로 5V를 맞춥니다. 모듈의 실제 연속 전류는 방열에 따라 칩 최대값보다 낮을 수 있습니다. |
-
-#### 만능기판, 스탠드오프
-
-| 구분 | 설명 |
-|---|---|
-| 역할 | STM32와 모듈을 차체에 고정하고 주행 진동에 의한 접촉 불량을 막습니다. |
-| 규격 | 만능기판은 2.54mm 간격이며, 스탠드오프는 STM32 보드와 차체의 구멍 크기에 맞춥니다. |
-| 구매 기준 | 장착 공간과 구멍 크기를 실측한 뒤 1세트를 구매합니다. |
-| 확인 사항 | 금속 스탠드오프가 기판 배선에 닿지 않게 합니다. 차체가 금속이므로 기판과의 절연도 확인합니다. |
 
 #### 인라인 퓨즈 + 홀더
 
@@ -638,12 +628,35 @@
 |---|---|
 | CAN 트랜시버, USB-CAN 어댑터, 120Ω 종단 저항 | 1단계 |
 | 멀티미터, 로직 분석기 | 1단계부터 있으면 좋음 |
-| TB6612FNG, 강압 컨버터, 만능기판, 스탠드오프 | 2단계 |
+| TB6612FNG, 강압 컨버터 | 2단계 |
 | 엔코더 모터 | 2단계, 기존 모터 확인 후 |
 | INA219 | 2단계, 전류 측정 방식 확정 후 |
 | 인라인 퓨즈 + 홀더 | 2단계, 배터리 배선 전 **필수** |
 | 트위스트 페어 전선 | **미사용** (구매하지 않음) |
 | SPI NOR 플래시, SPI NAND 플래시 | **미사용** (구매하지 않음) |
+
+### 3.4 구매 링크 (디바이스마트)
+
+- 디바이스마트의 **판매인기순** 검색에서 프로젝트 규격에 맞는 가장 앞순위 제품을 선정했습니다. 누적 구매 횟수는 공개되지 않아 순위로 판단했습니다.
+- 가격은 2026-11-30에 확인한 부가세 포함 단가이며, 배송비는 제외했습니다.
+
+| 단계 | 부품 | 제품 | 수량 | 단가 | 비고 |
+|---|---|---|---|---|---|
+| 1 | CAN 트랜시버 | [SN65HVD230 CAN통신 트랜시버 (TYE-CT001)](https://www.devicemart.co.kr/goods/view?no=15007385) | 1개 | 10,780원 | 반품 불가 |
+| 1 | USB-CAN 어댑터 | [Innomaker USB2CAN Module](https://www.devicemart.co.kr/goods/view?no=15784218) | 2개 | 71,500원 | 반품 불가, 평균 준비 2주, 120Ω 저항 선택 가능 |
+| 1 | 120Ω 종단 저항 | [1/4W 1% 121F (120Ω)](https://www.devicemart.co.kr/goods/view?no=1997) | 10개 (최소 수량) | 44원 | 실제 사용은 2개 |
+| 2 | 모터 드라이버 | [TB6612FNG 듀얼 모터 드라이버 모듈 (SZH-MDBL-003)](https://www.devicemart.co.kr/goods/view?no=1327604) | 1개 | 4,620원 | 모터 막힘 전류 확인 후 구매 |
+| 2 | 엔코더 모터 | [RB-35GM + Encoder 21TYPE (12V)](https://www.devicemart.co.kr/goods/view?no=1326668) | 2개 | 45,650원 | **구매 보류**: 기존 모터 확인 후, 감속비 선택 필요, 반품 불가 |
+| 2 | 전류 센서 | [INA219 DC 전류 센서 모듈 (SZH-SSBH-075)](https://www.devicemart.co.kr/goods/view?no=1327562) | 2개 | 2,200원 | **구매 보류**: 전류 측정 방식 확정 후 |
+| 2 | 강압 컨버터 | [LM2596HV 강하형 DC-DC 가변 컨버터 (SZH-PWSD-011)](https://www.devicemart.co.kr/goods/view?no=1321158) | 1개 | 5,500원 | 입력 4.5-60V, 출력 3-35V, 2A |
+| 2 | 인라인 퓨즈 홀더 | [287 AUTO / ATO 전용 방수 (소) (SZH-FU005)](https://www.devicemart.co.kr/goods/view?no=12170196) | 1개 | 1,870원 | 반품 불가, 전선 굵기 표기 없음 |
+| 2 | 퓨즈 3A | [Littelfuse 0287003.PXCN (ATOF 32V 3A)](https://www.devicemart.co.kr/goods/search?search_text=0287003.PXCN) | 2-3개 | 670원 | 검색 화면의 Mouser 항목, 부가세 포함 여부 미확인, 판매 순위 없음 |
+| 2 | 퓨즈 5A | [AUTO-FUSE 32V 5A (ATO)](https://www.devicemart.co.kr/goods/view?no=11509) | 10개 (최소 수량) | 110원 | 3A 적용 후 조건 충족 시 사용 |
+| 공통 | 로직 분석기 | [USB 로직 아날라이저 24MHz 8채널 (AN-1)](https://www.devicemart.co.kr/goods/view?no=15164568) | 1개 | 13,200원 |  |
+| 공통 | 멀티미터 | [TOYOTECH 7300 포켓형 디지털 멀티메타](https://www.devicemart.co.kr/goods/view?no=1382358) | 1개 | 18,700원 | 저항·부저 기능은 구매 전 확인 |
+
+- **USB-CAN 어댑터**: 검색 최상위권의 Seeed USB-CAN Analyzer는 `gs_usb` 지원을 확인하지 못했고, CANable V2.0은 STM32G431 기반이라 제외했습니다. 선정 제품은 STM32F0 기반이며 제조사 설명서가 Linux에서 `gs_usb` 사용을 안내합니다. 이 프로젝트의 Jetson에서는 동작을 확인하지 않았으며, 커널에 `gs_usb` 모듈이 없으면 별도로 빌드해야 합니다.
+- **퓨즈**: 홀더와 퓨즈는 모두 ATO(287) 규격으로 맞춥니다. 디바이스마트의 일반 3A 퓨즈는 MINI(297) 규격이라 이 홀더에 사용하지 않습니다.
 
 ---
 
@@ -1050,3 +1063,4 @@ agv_boost_pjt/
 - LM2596 데이터시트: https://www.ti.com/lit/ds/symlink/lm2596.pdf
 - MP1584 데이터시트: https://www.monolithicpower.com/pub/media/document/MP1584_r1.1.pdf
 - Saleae Logic 규격: https://sigrok.org/wiki/Saleae_Logic
+- Innomaker USB2CAN 자료: https://github.com/INNO-MAKER/usb2can
