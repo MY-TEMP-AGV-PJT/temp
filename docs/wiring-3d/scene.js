@@ -49,7 +49,7 @@ function cyl(g, r, h, x, y, z, m, axis = 'y') {
 const desk = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1200), mat(0xb9c4c9, 0.95));
 desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
 
-const TOP = { motor: 18, battery: 12, joint: 5, fuse: 9 };
+const TOP = { motor: 18, battery: 12, fuse: 9 };
 const details = {
   nucleo(g) {
     box(g, 38, 1, 22, 0, 2.2, -30, mat(0xe6e9ea)); box(g, 8, 4, 8, 0, 4, -38, M.metal);
@@ -74,7 +74,6 @@ const details = {
   sonar(g) { for (const x of [-13, 13]) { cyl(g, 8, 12, x, 8, -1, M.metal); cyl(g, 6.4, 0.6, x, 14.2, -1, M.chip); } box(g, 14, 2.5, 2.5, 0, 3, 8, M.header); },
   hm10(g) { box(g, 13, 2, 11, 6, 2.8, 0, mat(0x2167b8)); box(g, 2.5, 2.5, 12, -15, 3, 0, M.header); },
   tb(g) { box(g, 7, 1.6, 8, 0, 2.8, 0, M.chip); for (const x of [-10, 10]) box(g, 2.5, 2.5, 22, x, 3, 0, M.header); },
-  buck(g) { cyl(g, 5, 11, -12, 7, 0, mat(0x20262b, 0.4, 0.3)); cyl(g, 4.5, 11, 14, 7, 0, mat(0x20262b, 0.4, 0.3)); cyl(g, 6, 6, 3, 5, 3, M.copper); box(g, 9, 4, 8, -2, 3.5, -5, M.chip); box(g, 5, 8, 5, 9, 6, -7, M.blue); },
   rail(g, m) { box(g, m.size[0] - 8, 0.3, 0.8, 0, 1.9, -13, mat(0xd32f2f)); box(g, m.size[0] - 8, 0.3, 0.8, 0, 1.9, 13, mat(0x2674d9)); for (let x = -78; x <= 78; x += 3) for (const z of [-9, 9]) box(g, 0.9, 0.2, 0.9, x, 1.8, z, M.chip); },
   res(g) { for (const z of [-6, 0, 6]) resistor(g, 0, z); },
   res1(g) { resistor(g, 0, 0, 8); },
@@ -92,9 +91,8 @@ function addLabel(text, pos, cls = '') {
 }
 for (const [id, m] of Object.entries(modules)) {
   const g = new THREE.Group(); g.position.set(m.pos[0], 0, m.pos[1]);
-  const noBoard = ['motor', 'joint', 'res1', 'fuse'].includes(m.kind);
-  if (m.kind === 'joint') box(g, m.size[0], 5, m.size[1], 0, 2.5, 0, mat(m.color));
-  else if (!noBoard) box(g, m.size[0], 1.6, m.size[1], 0, 1, 0, mat(m.color, 0.55));
+  const noBoard = ['motor', 'res1', 'fuse'].includes(m.kind);
+  if (!noBoard) box(g, m.size[0], 1.6, m.size[1], 0, 1, 0, mat(m.color, 0.55));
   details[m.kind]?.(g, m);
   const py = TOP[m.kind] ?? (m.kind === 'nucleo' ? 9 : m.kind === 'usb2can' ? 7 : 4.5);
   for (const [p, [x, z]] of Object.entries(m.pins)) {
@@ -201,8 +199,8 @@ $('count').textContent = `모듈 ${Object.keys(modules).length}개, 배선 ${wir
 
 function setView(kind) {
   const asp = camera.aspect, k = Math.max(1, 1.55 / asp);
-  controls.target.set(-12, 0, 18);
-  camera.position.set(-12, kind === 'top' ? 560 * k : 430 * k, 18 + (kind === 'top' ? 0.1 : 330 * k));
+  controls.target.set(-38, 0, 0);
+  camera.position.set(-38, kind === 'top' ? 580 * k : 455 * k, kind === 'top' ? 0.1 : 340 * k);
   controls.update();
 }
 $('top').onclick = () => setView('top');

@@ -8,8 +8,7 @@ function row(names, x, z, dx, dz) {
 // NUCLEO-64의 morpho 19행을 기준으로 실제 핀 위치를 계산합니다.
 const R = (r) => -8 + (r - 1) * P;
 const nucleoPins = {
-  'E5V (CN7-6)': [-31.8 + P, R(3)],
-  'GND (CN7-8)': [-31.8 + P, R(4)],
+  'USB (CN1)': [0, -42],
   '3V3 (CN6-4)': [-25, R(8)],
   '5V (CN6-5)': [-25, R(9)],
   'GND (CN6-6)': [-25, R(10)],
@@ -33,8 +32,8 @@ const nucleoPins = {
 export const modules = {
   JETSON: {
     name: 'Jetson Nano + JETANK 확장보드', size: [100, 80], pos: [-170, -95], color: 0x1f2a33, kind: 'jetson',
-    pins: { USB: [49, -8], 'M-L (H2)': [38, 36], 'M-R (H3)': [46, 36] },
-    note: '모터 선은 확장보드의 H2·H3에서 빼서 외부 TB6612FNG로 옮깁니다.',
+    pins: { 'USB-A 1': [49, -30], 'USB-A 2': [49, -14], 'BAT+': [-49, -12], 'BAT-': [-49, 12], '12VCC': [10, 37], GND: [24, 37] },
+    note: '12VCC는 전원 스위치와 보호 회로를 거친 전원이며 납땜 위치는 실물에서 확인합니다. 모터 선은 H2·H3에서 빼서 외부 TB6612FNG로 옮깁니다.',
   },
   USB2CAN: {
     name: 'USB2CAN (Innomaker)', size: [56.5, 31.2], pos: [-45, -112], color: 0x1d7a3c, kind: 'usb2can',
@@ -48,7 +47,7 @@ export const modules = {
   },
   NUCLEO: {
     name: 'STM32 NUCLEO-F446RE', size: [70, 82.5], pos: [0, 0], color: 0xf2f4f5, kind: 'nucleo', pins: nucleoPins,
-    note: 'JP5를 E5V로, JP1은 제거합니다. E5V를 먼저 켠 뒤 PC USB를 연결합니다.',
+    note: 'Jetson USB로 전원을 받습니다. JP5는 U5V, JP1은 제거하고 E5V에는 아무것도 연결하지 않습니다.',
   },
   RAIL: {
     name: '브레드보드 전원 레일', size: [165, 28], pos: [0, 78], color: 0xf7f3e8, kind: 'rail',
@@ -91,19 +90,11 @@ export const modules = {
   ML: { name: '왼쪽 모터', size: [60, 37], pos: [-225, -2], color: 0xa9b0b5, kind: 'motor', pins: { '1': [31, -4], '2': [31, 4] } },
   MR: { name: '오른쪽 모터', size: [60, 37], pos: [-225, 55], color: 0xa9b0b5, kind: 'motor', pins: { '1': [31, -4], '2': [31, 4] } },
   BAT: {
-    name: 'AGV 내장 배터리 18650 × 3', size: [70, 62], pos: [-190, 140], color: 0x2b2f33, kind: 'battery',
-    pins: { '+': [36, -12], '-': [36, 12] },
-    note: '전원 분기 위치는 미확정입니다. 전원 스위치와 보호 회로를 거친 12VCC 분기를 권장합니다.',
+    name: 'AGV 내장 배터리 18650 × 3', size: [70, 62], pos: [-272, -95], color: 0x2b2f33, kind: 'battery',
+    pins: { '+': [36, -12], '-': [36, 12] }, note: '기존 AGV 배선을 그대로 유지합니다.',
   },
   FUSE: {
-    name: '인라인 퓨즈 3A (ATO)', size: [26, 14], pos: [-120, 122], color: 0x17191b, kind: 'fuse', pins: { IN: [-13, 0], OUT: [13, 0] },
-  },
-  VJ: { name: 'VBAT 분기', size: [12, 10], pos: [-82, 122], color: 0xd88b2a, kind: 'joint', pins: { A: [-5, 0], B: [0, -4], C: [5, 0] } },
-  GJ: { name: 'GND 분기', size: [14, 10], pos: [-82, 152], color: 0x555b60, kind: 'joint', pins: { A: [-6, 0], B: [-2, -4], C: [2, -4], D: [6, 0] } },
-  BUCK: {
-    name: '강압 컨버터 LM2596HV (5V)', size: [43, 21], pos: [-25, 138], color: 0x1c4d9e, kind: 'buck',
-    pins: { 'IN+': [-19, -7], 'IN-': [-19, 7], 'OUT+': [19, -7], 'OUT-': [19, 7] },
-    note: 'STM32에 연결하기 전에 출력 전압을 5V로 맞추고 측정합니다.',
+    name: '인라인 퓨즈 3A (ATO)', size: [26, 14], pos: [-160, -27], color: 0x17191b, kind: 'fuse', pins: { IN: [-13, 0], OUT: [13, 0] },
   },
   RT: { name: '120Ω 종단 저항', size: [10, 6], pos: [40, -122], color: 0xf7f3e8, kind: 'res1', pins: { A: [-5, 0], B: [5, 0] } },
 };
@@ -116,7 +107,7 @@ const C = { red: 0xd32f2f, orange: 0xf07c1b, black: 0x22262a, yellow: 0xe8b800, 
 const w = (from, to, color, group, note, opt = {}) => ({ from, to, color: C[color], colorName: color, group, note, ...opt });
 
 export const wires = [
-  w('JETSON.USB', 'USB2CAN.USB', 'gray', 'can', 'USB 케이블 (Micro USB)', { thick: 1.7 }),
+  w('JETSON.USB-A 1', 'USB2CAN.USB', 'gray', 'can', 'USB 케이블 (Micro USB)', { thick: 1.7 }),
   w('USB2CAN.DB9-7 CANH', 'CANX.CANH', 'yellow', 'can', 'CANH, CANL과 꼬아서 배선', { twist: 1 }),
   w('USB2CAN.DB9-2 CANL', 'CANX.CANL', 'green', 'can', 'CANL, CANH와 꼬아서 배선', { twist: -1 }),
   w('USB2CAN.DB9-3 GND', 'RAIL.GND-1', 'black', 'gnd', 'CAN GND'),
@@ -161,15 +152,12 @@ export const wires = [
   w('TB.BO1', 'MR.1', 'gray', 'motor', '오른쪽 모터', { thick: 1.4 }),
   w('TB.BO2', 'MR.2', 'gray', 'motor', '오른쪽 모터', { thick: 1.4 }),
 
-  w('BAT.+', 'FUSE.IN', 'red', 'power', '20AWG 이상', { thick: 1.6 }),
-  w('FUSE.OUT', 'VJ.A', 'red', 'power', '20AWG 이상', { thick: 1.6 }),
-  w('VJ.B', 'TB.VM', 'red', 'power', '모터 전원, 20AWG 이상', { thick: 1.6 }),
-  w('VJ.C', 'BUCK.IN+', 'red', 'power', '강압 컨버터 입력', { thick: 1.6 }),
-  w('BAT.-', 'GJ.A', 'black', 'gnd', '20AWG 이상', { thick: 1.6 }),
-  w('GJ.B', 'TB.GND-M', 'black', 'gnd', '모터 GND, 20AWG 이상', { thick: 1.6 }),
-  w('GJ.D', 'BUCK.IN-', 'black', 'gnd', '강압 컨버터 GND', { thick: 1.6 }),
-  w('BUCK.OUT+', 'NUCLEO.E5V (CN7-6)', 'red', 'power', '5V (JP5 = E5V)'),
-  w('BUCK.OUT-', 'NUCLEO.GND (CN7-8)', 'black', 'gnd', 'NUCLEO 전원 GND'),
+  w('BAT.+', 'JETSON.BAT+', 'red', 'power', '기존 AGV 배선 유지', { thick: 1.6 }),
+  w('BAT.-', 'JETSON.BAT-', 'black', 'gnd', '기존 AGV 배선 유지', { thick: 1.6 }),
+  w('JETSON.12VCC', 'FUSE.IN', 'red', 'power', '확장보드 12VCC 분기, 20AWG 이상', { thick: 1.6 }),
+  w('FUSE.OUT', 'TB.VM', 'red', 'power', '모터 전원, 20AWG 이상', { thick: 1.6 }),
+  w('JETSON.GND', 'TB.GND-M', 'black', 'gnd', '모터 GND, 20AWG 이상', { thick: 1.6 }),
+  w('JETSON.USB-A 2', 'NUCLEO.USB (CN1)', 'gray', 'power', 'STM32 전원, USB Mini 5핀 케이블', { thick: 1.7 }),
   w('NUCLEO.3V3 (CN6-4)', 'RAIL.3V3-1', 'orange', 'power', '3.3V 레일'),
   w('NUCLEO.5V (CN6-5)', 'RAIL.5V-1', 'red', 'power', '5V 레일'),
   w('NUCLEO.GND (CN6-6)', 'RAIL.GND-7', 'black', 'gnd', 'GND 레일'),

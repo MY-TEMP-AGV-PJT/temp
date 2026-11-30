@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>AGV Boost 배선도</title><link rel="icon" href="data:,">
 <style>body{margin:0;background:#fff;font-family:"Malgun Gothic",sans-serif}svg{display:block}</style></head>
-<body><svg id="s" xmlns="http://www.w3.org/2000/svg" width="2900" height="1680" viewBox="0 0 2900 1680"></svg>
+<body><svg id="s" xmlns="http://www.w3.org/2000/svg" width="2900" height="1640" viewBox="0 0 2900 1640"></svg>
 <script type="module">
 import { wires, validate } from './wiring.js';
 const S = document.getElementById('s'), NS = S.namespaceURI;
 const make = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const el = (t, a, txt) => { const e = make(t, a, txt); S.append(e); return e; };
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-el('rect', { width: 2900, height: 1680, fill: '#fff' });
+el('rect', { width: 2900, height: 1640, fill: '#fff' });
 
 // GPT 이미지로 만든 모듈 사진에서 부품을 잘라 배치합니다.
 let cid = 0;
@@ -24,11 +24,11 @@ pic([25, 55, 345, 295], 50, 70, 1); pic([418, 103, 328, 208], 640, 80, 1); pic([
 pic([1218, 15, 247, 350], 1450, 400, 1.75); pic([86, 434, 226, 226], 2490, 420, 0.9); pic([400, 445, 350, 220], 2490, 680, 0.95);
 pic([780, 460, 345, 150], 2490, 965, 1); pic([1172, 445, 342, 212], 490, 480, 1.22);
 pic([20, 780, 355, 185], 30, 455, 0.75); pic([20, 780, 355, 185], 30, 680, 0.75);
-pic([424, 728, 312, 272], 30, 1365, 0.9); pic([790, 752, 340, 218], 540, 1345, 0.7); pic([1168, 775, 352, 175], 1070, 1390, 1);
-title('Jetson Nano (AGV 내장)', 222, 55); title('USB2CAN (120Ω 점퍼 ON)', 805, 70); title('CAN 트랜시버 SN65HVD230', 2030, 65);
-title('STM32 NUCLEO-F446RE (JP5 = E5V)', 1665, 385, 26); title('IMU MPU6050', 2595, 405); title('초음파 HC-SR04', 2655, 672); title('블루투스 HM-10', 2665, 955);
-title('모터 드라이버 TB6612FNG', 700, 455); title('왼쪽 모터 (AGV)', 160, 445); title('오른쪽 모터 (AGV)', 160, 670); title('AGV 내장 배터리 18650 × 3', 190, 1355);
-title('인라인 퓨즈 3A', 660, 1565); title('강압 컨버터 LM2596HV (5V 설정 후 연결)', 1245, 1600); title('브레드보드 전원 레일', 640, 1180, 20);
+pic([424, 728, 312, 272], 30, 910, 0.9); pic([790, 752, 340, 218], 560, 318, 0.5);
+title('Jetson Nano + JETANK 확장보드', 230, 50); title('USB2CAN (120Ω 점퍼 ON)', 805, 70); title('CAN 트랜시버 SN65HVD230', 2030, 65);
+title('STM32 NUCLEO-F446RE (JP5 = U5V, JP1 제거)', 1665, 1055, 26); title('IMU MPU6050', 2595, 405); title('초음파 HC-SR04', 2655, 672); title('블루투스 HM-10', 2665, 955);
+title('모터 드라이버 TB6612FNG', 700, 465); title('왼쪽 모터 (AGV)', 225, 448, 22); title('오른쪽 모터 (AGV)', 160, 670); title('AGV 내장 배터리 (기존 배선)', 185, 900, 22);
+title('인라인 퓨즈 3A', 930, 382, 22); title('브레드보드 전원 레일', 640, 1180, 20);
 
 // 핀 이름표
 const A = {}, chips = [];
@@ -39,16 +39,15 @@ function pins(mod, list, x, y, step, side) {
     chips.push([side === 'L' ? x - w : x, cy, w, p]);
   });
 }
-pins('JETSON', ['USB'], 400, 200, 0, 'R');
+pins('JETSON', ['USB-A 1', 'USB-A 2', '12VCC', 'GND'], 400, 130, 62, 'R'); pins('JETSON', ['BAT+', 'BAT-'], 100, 385, 33, 'L');
 pins('USB2CAN', ['USB'], 635, 185, 0, 'L'); pins('USB2CAN', ['DB9-7 CANH', 'DB9-2 CANL', 'DB9-3 GND'], 972, 130, 50, 'R');
 pins('CANX', ['CANH', 'CANL'], 1870, 130, 50, 'L'); pins('CANX', ['3.3V', 'GND', 'CTX', 'CRX'], 2188, 105, 36, 'R');
-pins('NUCLEO', ['E5V (CN7-6)', 'GND (CN7-8)', '3V3 (CN6-4)', '5V (CN6-5)', 'GND (CN6-6)', 'A0 PA0', 'A1 PA1', 'A2 PA4', 'A3 PB0', 'A4 PC1', 'A5 PC0'], 1462, 470, 46, 'L');
+pins('NUCLEO', ['3V3 (CN6-4)', '5V (CN6-5)', 'GND (CN6-6)', 'A0 PA0', 'A1 PA1', 'A2 PA4', 'A3 PB0', 'A4 PC1', 'A5 PC0'], 1462, 562, 46, 'L'); pins('NUCLEO', ['USB (CN1)'], 1612, 388, 0, 'R');
 pins('NUCLEO', ['PC9 (CN10-1)', 'D15 PB8', 'D14 PB9', 'D9 PC7', 'D8 PA9', 'D7 PA8', 'D6 PB10', 'D5 PB4', 'D2 PA10'], 1870, 470, 58, 'R');
 pins('MPU', ['VCC', 'GND', 'SCL', 'SDA'], 2485, 438, 44, 'L'); pins('SONAR', ['VCC', 'TRIG', 'ECHO', 'GND'], 2485, 740, 44, 'L'); pins('HM10', ['VCC', 'GND', 'TXD', 'RXD'], 2485, 980, 40, 'L');
 pins('TB', ['VM', 'VCC', 'GND-M', 'AO1', 'AO2', 'BO2', 'BO1'], 488, 492, 36, 'L'); pins('TB', ['PWMA', 'AIN2', 'AIN1', 'STBY', 'BIN1', 'BIN2', 'PWMB', 'GND-S'], 910, 492, 36, 'R');
 pins('ML', ['1', '2'], 298, 488, 56, 'R'); pins('MR', ['1', '2'], 298, 713, 56, 'R');
-pins('BAT', ['+', '-'], 318, 1420, 100, 'R'); pins('FUSE', ['IN'], 538, 1420, 0, 'L'); pins('FUSE', ['OUT'], 785, 1420, 0, 'R');
-pins('BUCK', ['IN+', 'IN-'], 1066, 1420, 100, 'L'); pins('BUCK', ['OUT+', 'OUT-'], 1424, 1420, 100, 'R');
+pins('BAT', ['+', '-'], 316, 980, 100, 'R'); pins('FUSE', ['IN'], 556, 375, 0, 'L'); pins('FUSE', ['OUT'], 734, 375, 0, 'R');
 const BUS = { '3V3': 1200, '5V': 1232, GND: 1264 };
 for (const [n, c] of [['3V3', '#f07c1b'], ['5V', '#d32f2f'], ['GND', '#22262a']]) {
   el('line', { x1: 362, x2: 2400, y1: BUS[n], y2: BUS[n], stroke: c, 'stroke-width': 7, 'stroke-linecap': 'round' });
@@ -60,7 +59,8 @@ const a = (k) => [A[k].x, A[k].y], T = (k, x) => [x, A[k].y];
 const bus = (k, x, b) => [a(k), T(k, x), [x, BUS[b]]];
 const lane = (f, t, x) => [a(f), T(f, x), T(t, x), a(t)];
 const R = {
-  'JETSON.USB>USB2CAN.USB': () => [a('JETSON.USB'), [520, 200], [520, 185], a('USB2CAN.USB')],
+  'JETSON.USB-A 1>USB2CAN.USB': () => [a('JETSON.USB-A 1'), T('JETSON.USB-A 1', 540), T('USB2CAN.USB', 540), a('USB2CAN.USB')],
+  'JETSON.USB-A 2>NUCLEO.USB (CN1)': () => [a('JETSON.USB-A 2'), T('JETSON.USB-A 2', 520), [520, 302], [1760, 302], [1760, 388], a('NUCLEO.USB (CN1)')],
   'USB2CAN.DB9-7 CANH>CANX.CANH': 'twist', 'USB2CAN.DB9-2 CANL>CANX.CANL': 'twist', 'HM10.VCC>PC.BLE': 'wireless',
   'USB2CAN.DB9-3 GND>RAIL.GND-1': () => bus('USB2CAN.DB9-3 GND', 1105, 'GND'),
   'CANX.CANH>RT.A': () => [[1770, 130], [1770, 142]], 'CANX.CANL>RT.B': () => [[1770, 180], [1770, 168]],
@@ -80,11 +80,11 @@ const R = {
   'RES.G1>RES.G2': () => [[1020, 1030], [1050, 1030]], 'RES.G2>RES.G3': () => [[1050, 1030], [1080, 1030]], 'RES.G3>RAIL.GND-6': () => [[1080, 1030], [1080, BUS.GND]],
   'TB.VCC>RAIL.3V3-4': () => bus('TB.VCC', 372, '3V3'),
   'TB.AO1>ML.1': () => lane('TB.AO1', 'ML.1', 356), 'TB.AO2>ML.2': () => lane('TB.AO2', 'ML.2', 342), 'TB.BO1>MR.1': () => lane('TB.BO1', 'MR.1', 356), 'TB.BO2>MR.2': () => lane('TB.BO2', 'MR.2', 342),
-  'BAT.+>FUSE.IN': () => [a('BAT.+'), a('FUSE.IN')], 'FUSE.OUT>VJ.A': () => [a('FUSE.OUT'), [900, 1420]],
-  'VJ.B>TB.VM': () => [[900, 1420], [900, 1315], [404, 1315], T('TB.VM', 404), a('TB.VM')], 'VJ.C>BUCK.IN+': () => [[900, 1420], a('BUCK.IN+')],
-  'BAT.->GJ.A': () => [a('BAT.-'), [388, 1520]], 'GJ.B>TB.GND-M': () => [[388, 1520], T('TB.GND-M', 388), a('TB.GND-M')], 'GJ.D>BUCK.IN-': () => [[388, 1520], a('BUCK.IN-')],
-  'BUCK.OUT+>NUCLEO.E5V (CN7-6)': () => [a('BUCK.OUT+'), [1520, 1420], [1520, 1350], [1285, 1350], T('NUCLEO.E5V (CN7-6)', 1285), a('NUCLEO.E5V (CN7-6)')],
-  'BUCK.OUT->NUCLEO.GND (CN7-8)': () => [a('BUCK.OUT-'), [1542, 1520], [1542, 1325], [1296, 1325], T('NUCLEO.GND (CN7-8)', 1296), a('NUCLEO.GND (CN7-8)')],
+  'BAT.+>JETSON.BAT+': () => [a('BAT.+'), T('BAT.+', 345), [345, 870], [10, 870], [10, A['JETSON.BAT+'].y], a('JETSON.BAT+')],
+  'BAT.->JETSON.BAT-': () => [a('BAT.-'), T('BAT.-', 358), [358, 856], [23, 856], [23, A['JETSON.BAT-'].y], a('JETSON.BAT-')],
+  'JETSON.12VCC>FUSE.IN': () => [a('JETSON.12VCC'), T('JETSON.12VCC', 495), T('FUSE.IN', 495), a('FUSE.IN')],
+  'FUSE.OUT>TB.VM': () => [a('FUSE.OUT'), T('FUSE.OUT', 800), [800, 428], [410, 428], T('TB.VM', 410), a('TB.VM')],
+  'JETSON.GND>TB.GND-M': () => [a('JETSON.GND'), T('JETSON.GND', 470), [470, 408], [388, 408], T('TB.GND-M', 388), a('TB.GND-M')],
   'NUCLEO.3V3 (CN6-4)>RAIL.3V3-1': () => [a('NUCLEO.3V3 (CN6-4)'), T('NUCLEO.3V3 (CN6-4)', 1307), [1307, BUS['3V3']]],
   'NUCLEO.5V (CN6-5)>RAIL.5V-1': () => [a('NUCLEO.5V (CN6-5)'), T('NUCLEO.5V (CN6-5)', 1318), [1318, BUS['5V']]],
   'NUCLEO.GND (CN6-6)>RAIL.GND-7': () => [a('NUCLEO.GND (CN6-6)'), T('NUCLEO.GND (CN6-6)', 1329), [1329, BUS.GND]],
@@ -106,7 +106,6 @@ for (const x of wires) {
   const r = R[`${x.from}>${x.to}`];
   if (/^RAIL\./.test(x.to) && typeof r === 'function') dot(...r().at(-1), hex(x.color));
 }
-dot(900, 1420, '#d32f2f'); dot(388, 1520, '#22262a');
 dot(1020, A['TB.PWMA'].y, '#8647c7'); dot(1050, A['TB.PWMB'].y, '#8647c7'); dot(1080, A['TB.STBY'].y, '#2674d9');
 for (const [s, k1, k2, c] of [[1, 'USB2CAN.DB9-7 CANH', 'CANX.CANH', '#e8b800'], [-1, 'USB2CAN.DB9-2 CANL', 'CANX.CANL', '#2e9b4f']]) {
   const p = [a(k1), [1160, A[k1].y]];
@@ -129,11 +128,11 @@ for (const [x, y, w, t] of chips) {
 for (let k = 1; k <= 3; k++) el('path', { d: `M${2640 - k * 16},${1128 + k * 14} q${k * 16},${k * 9} ${k * 32},0`, fill: 'none', stroke: '#2674d9', 'stroke-width': 5, 'stroke-linecap': 'round' });
 el('rect', { x: 2545, y: 1205, width: 190, height: 112, rx: 8, fill: '#2b3238' }); el('rect', { x: 2555, y: 1215, width: 170, height: 92, fill: '#5d8fb8' });
 el('path', { d: 'M2520,1340 L2760,1340 L2740,1317 L2540,1317Z', fill: '#8b959b' }); title('진단 PC (BLE 무선)', 2640, 1372, 22);
-['꼭 확인할 점', '1. 배터리 +는 E5V에 직접 연결하지 않습니다. 반드시 퓨즈와 강압 컨버터(5V)를 거칩니다.', '2. 강압 컨버터를 5V로 맞춘 뒤 JP5를 E5V로 옮기고 연결합니다. JP1은 제거합니다.', '3. HM-10은 모듈 표기가 3.6-6V일 때 5V에 연결합니다. 3.3V 표기면 3V3에 연결합니다.', '4. 모터 전류는 브레드보드를 거치지 않습니다. 배터리 쪽 선은 20AWG 이상을 씁니다.', '5. 모듈 사진의 핀 위치는 참고용입니다. 이름표와 실물 표기를 맞춰 연결합니다.', '6. 배터리는 AGV 내장이며 분기 위치는 미확정입니다. 12VCC 분기를 권장합니다.']
-  .forEach((t, i) => el('text', { x: 1620, y: 1425 + i * 36, 'font-size': i ? 21 : 24, 'font-weight': i ? 400 : 700, fill: '#1d2429' }, t));
+['꼭 확인할 점', '1. 모터 전원은 확장보드의 12VCC에서 나누어 퓨즈를 거칩니다. 12VCC를 Jetson이나 STM32의 5V 핀에 연결하지 않습니다.', '2. STM32는 Jetson USB로 켭니다. JP5는 U5V, JP1은 제거하고 E5V에는 아무것도 연결하지 않습니다.', '3. HM-10은 모듈 표기가 3.6-6V일 때 5V에 연결합니다. 3.3V 표기면 3V3에 연결합니다.', '4. 모터 전류는 브레드보드를 거치지 않습니다. 모터 전원과 모터 GND는 20AWG 이상을 씁니다.', '5. 모듈 사진의 핀 위치는 참고용입니다. 이름표와 실물 표기를 맞춰 연결합니다.', '6. 12VCC와 GND의 납땜 위치는 실물에서 확인합니다. 작업 전 충전기를 빼고 배터리를 분리합니다.']
+  .forEach((t, i) => el('text', { x: 60, y: 1340 + i * 36, 'font-size': i ? 21 : 24, 'font-weight': i ? 400 : 700, fill: '#1d2429' }, t));
 [['#d32f2f', '5V·배터리 +'], ['#f07c1b', '3.3V'], ['#22262a', 'GND'], ['#2674d9', '신호'], ['#8647c7', 'PWM'], ['#e8b800', 'CANH'], ['#2e9b4f', 'CANL']].forEach(([c, t], i) => {
-  el('line', { x1: 60 + i * 200, x2: 110 + i * 200, y1: 1650, y2: 1650, stroke: c, 'stroke-width': 8 });
-  el('text', { x: 120 + i * 200, y: 1657, 'font-size': 20, fill: '#1d2429' }, t);
+  el('line', { x1: 60 + i * 200, x2: 110 + i * 200, y1: 1605, y2: 1605, stroke: c, 'stroke-width': 8 });
+  el('text', { x: 120 + i * 200, y: 1612, 'font-size': 20, fill: '#1d2429' }, t);
 });
 document.title = errs.length ? 'ERR ' + errs.join(' / ') : 'OK';
 if (errs.length) el('text', { x: 40, y: 30, 'font-size': 26, fill: 'red' }, errs.join(' / '));
