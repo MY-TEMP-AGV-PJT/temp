@@ -682,19 +682,37 @@ flowchart LR
 | 블루투스 HM-10 | USART1 | PA9 (TX), PA10 (RX), 서로 교차 연결 |
 | 디버그 로그 | USART2 (ST-LINK 가상 COM) | PA2, PA3 |
 
-### 4.7 실제 배선도
+### 4.7 배선도
 
-![AGV Boost 배선도](docs/wiring-3d/wiring-diagram.png)
+#### 가상 배선도
 
-![실제 AGV 연결 위치](docs/wiring-3d/wiring-agv-real.png)
+![가상 배선도](docs/wiring-3d/wiring-diagram.png)
 
+- 모든 모듈과 핀 연결을 한 장에 정리한 배선도입니다. 모듈 사진은 GPT 이미지로 생성했고, 배선은 핀 연결 데이터([wiring.js](docs/wiring-3d/wiring.js))로 그렸습니다.
 - STM32가 JETANK 확장보드의 PCA9685(I2C 주소 0x60)에 명령해 내장 TB6612FNG로 모터를 구동합니다.
-- 확장보드 P2(OLED 커넥터, 3V3·GND·SDA·SCL)의 SDA·SCL만 STM32의 PC9·PA8에 연결합니다. 3V3과 GND는 연결하지 않습니다.
+
+#### 실제 배선도
+
+![실제 배선도](docs/wiring-3d/wiring-real-layout.png)
+
+- 첫 시험 배치입니다. AGV 덮개를 열고 궤도를 띄운 상태에서, STM32와 브레드보드를 옆에 두고 연결합니다. AGV 사진은 AGV 키트 검수 자료의 실제 사진입니다.
+- 확장보드 P2(OLED 커넥터, 3V3·GND·SDA·SCL)의 SDA·SCL만 빼서 브레드보드의 MPU6050 SDA·SCL 열에 함께 꽂습니다. 3V3과 GND는 연결하지 않습니다.
 - GND는 STM32와 Jetson을 잇는 USB 케이블로 공통 연결됩니다. USB를 먼저 연결하고 나중에 뺍니다.
+- 브레드보드 위쪽 레일은 3V3·GND, 아래쪽 레일은 5V·GND입니다. 핀 위치는 근사치이므로 실물 인쇄를 기준으로 꽂습니다.
 - 모터, 내장 드라이버, 배터리 배선은 그대로 둡니다. P2 커넥터 규격에 맞는 케이블이 필요합니다.
 - STM32 선이나 전원이 빠지면 모터가 마지막 출력을 유지할 수 있으므로, 궤도를 띄운 상태에서 시험합니다.
-- 모듈 사진은 GPT 이미지로 생성했고, 배선은 핀 연결 데이터([wiring.js](docs/wiring-3d/wiring.js))로 그렸습니다. 실제 AGV 사진은 AGV 키트 검수 자료의 사진입니다.
-- 3D 배선도는 저장소 폴더에서 다음 명령을 실행한 뒤 `http://localhost:8765`에서 확인합니다.
+
+#### 결합 예시
+
+![결합 예시](docs/wiring-3d/wiring-example.png)
+
+- 주행할 때 모듈을 차체 위에 올린 모습을 GPT 이미지로 그린 예시입니다. 선의 실제 연결은 가상 배선도와 실제 배선도를 따릅니다.
+- 카메라가 있는 쪽이 주행 방향(앞)이고, OLED·전원 스위치·충전 단자가 있는 면은 반대쪽(뒤)입니다. 초음파 센서는 카메라와 같은 방향을 향합니다.
+- 모듈 배치와 고정 방법은 실물 크기를 확인한 뒤 확정합니다.
+
+#### 3D 배선도
+
+- 저장소 폴더에서 다음 명령을 실행한 뒤 `http://localhost:8765`에서 확인합니다.
 
 ```powershell
 python -m http.server 8765 --bind 127.0.0.1 --directory docs/wiring-3d
