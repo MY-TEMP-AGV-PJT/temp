@@ -43,7 +43,7 @@ export const modules = {
   CANX: {
     name: 'CAN 트랜시버 SN65HVD230', size: [27, 12], pos: [62, -102], color: 0x1d5fa8, kind: 'canx',
     pins: { CANH: [-11, -3], CANL: [-11, 3], ...row(['3.3V', 'GND', 'CTX', 'CRX'], 11, -3.8, 0, P) },
-    note: '모듈에 종단 저항이 없으면 CANH와 CANL 사이에 120Ω을 답니다. 핀 순서는 실물 표기를 따릅니다.',
+    note: '모듈에 종단 저항이 없으면 CANH와 CANL 사이에 보유한 100Ω을 답니다. 핀 순서는 실물 표기를 따릅니다.',
   },
   NUCLEO: {
     name: 'STM32 NUCLEO-F446RE', size: [70, 82.5], pos: [0, 0], color: 0xf2f4f5, kind: 'nucleo', pins: nucleoPins,
@@ -81,7 +81,7 @@ export const modules = {
     name: 'AGV 내장 배터리 18650 × 3', size: [70, 62], pos: [-272, -95], color: 0x2b2f33, kind: 'battery',
     pins: { '+': [36, -12], '-': [36, 12] }, note: '기존 AGV 배선을 그대로 유지합니다.',
   },
-  RT: { name: '120Ω 종단 저항', size: [10, 6], pos: [40, -122], color: 0xf7f3e8, kind: 'res1', pins: { A: [-5, 0], B: [5, 0] } },
+  RT: { name: '100Ω 종단 저항 (보유)', size: [10, 6], pos: [40, -122], color: 0xf7f3e8, kind: 'res1', pins: { A: [-5, 0], B: [5, 0] } },
 };
 
 export const groups = {

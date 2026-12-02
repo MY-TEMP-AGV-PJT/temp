@@ -130,7 +130,7 @@ for (const [s, k1, k2, c] of [[1, 'USB2CAN.DB9-7 CANH', 'CANX.CANH', '#e8b800'],
 }
 title('CANH·CANL 꼬아서 배선', 1450, 115, 20);
 el('rect', { x: 1762, y: 141, width: 16, height: 28, rx: 5, fill: '#d8b98a', stroke: '#a98a5c' });
-dot(1770, 130, '#e8b800'); dot(1770, 180, '#2e9b4f'); title('120Ω', 1770, 215, 20);
+dot(1770, 130, '#e8b800'); dot(1770, 180, '#2e9b4f'); title('100Ω', 1770, 215, 20);
 for (const [x, y, w, t] of chips) {
   el('rect', { x, y: y - 14, width: w, height: 28, rx: 5, fill: '#1d2429' });
   el('text', { x: x + w / 2, y: y + 6, 'font-size': 18, fill: '#fff', 'text-anchor': 'middle', 'font-family': 'Consolas,monospace' }, t);
