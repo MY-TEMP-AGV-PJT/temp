@@ -32,8 +32,8 @@ const nucleoPins = {
 export const modules = {
   JETSON: {
     name: 'Jetson Nano + JETANK 확장보드', size: [100, 80], pos: [-170, -95], color: 0x1f2a33, kind: 'jetson',
-    pins: { 'USB-A 1': [49, -30], 'USB-A 2': [49, -14], 'BAT+': [-49, -12], 'BAT-': [-49, 12], '12VCC': [10, 37], GND: [24, 37] },
-    note: '12VCC는 전원 스위치와 보호 회로를 거친 전원이며 납땜 위치는 실물에서 확인합니다. 모터 선은 H2·H3에서 빼서 외부 TB6612FNG로 옮깁니다.',
+    pins: { 'USB-A 1': [49, -30], 'USB-A 2': [49, -14], 'BAT+': [-49, -12], 'BAT-': [-49, 12], 'H2-1': [-46, 26], 'H2-2': [-46, 31], 'H3-1': [-40, 37], 'H3-2': [-34, 37], 'P2 SDA': [20, 37], 'P2 SCL': [28, 37] },
+    note: '확장보드에 내장된 PCA9685(0x60)와 TB6612FNG로 모터를 구동합니다. P2(OLED 커넥터)의 SDA·SCL만 STM32에 연결하고 GND·3V3은 연결하지 않습니다.',
   },
   USB2CAN: {
     name: 'USB2CAN (Innomaker)', size: [56.5, 31.2], pos: [-45, -112], color: 0x1d7a3c, kind: 'usb2can',
@@ -75,26 +75,11 @@ export const modules = {
   PC: {
     name: '진단 PC (BLE)', size: [60, 40], pos: [215, 52], color: 0x3b4248, kind: 'pc', pins: { BLE: [-30, 0] },
   },
-  TB: {
-    name: '모터 드라이버 TB6612FNG', size: [24, 24], pos: [-118, 28], color: 0xb3262b, kind: 'tb',
-    pins: {
-      ...row(['PWMA', 'AIN2', 'AIN1', 'STBY', 'BIN1', 'BIN2', 'PWMB', 'GND-S'], 10, -8.9, 0, P),
-      ...row(['VM', 'VCC', 'GND-M', 'AO1', 'AO2', 'BO2', 'BO1'], -10, -8.9, 0, P),
-    },
-    note: 'VM은 모터 전원, VCC는 3.3V입니다. 핀 순서는 실물 표기를 따릅니다.',
-  },
-  RES: {
-    name: '풀다운 저항 10kΩ × 3', size: [26, 18], pos: [-72, 40], color: 0xf7f3e8, kind: 'res',
-    pins: { R1: [-10, -6], R2: [-10, 0], R3: [-10, 6], 'G1': [10, -6], 'G2': [10, 0], 'G3': [10, 6] },
-  },
   ML: { name: '왼쪽 모터', size: [60, 37], pos: [-225, -2], color: 0xa9b0b5, kind: 'motor', pins: { '1': [31, -4], '2': [31, 4] } },
   MR: { name: '오른쪽 모터', size: [60, 37], pos: [-225, 55], color: 0xa9b0b5, kind: 'motor', pins: { '1': [31, -4], '2': [31, 4] } },
   BAT: {
     name: 'AGV 내장 배터리 18650 × 3', size: [70, 62], pos: [-272, -95], color: 0x2b2f33, kind: 'battery',
     pins: { '+': [36, -12], '-': [36, 12] }, note: '기존 AGV 배선을 그대로 유지합니다.',
-  },
-  FUSE: {
-    name: '인라인 퓨즈 3A (ATO)', size: [26, 14], pos: [-160, -27], color: 0x17191b, kind: 'fuse', pins: { IN: [-13, 0], OUT: [13, 0] },
   },
   RT: { name: '120Ω 종단 저항', size: [10, 6], pos: [40, -122], color: 0xf7f3e8, kind: 'res1', pins: { A: [-5, 0], B: [5, 0] } },
 };
@@ -103,7 +88,7 @@ export const groups = {
   can: 'CAN 통신', sensor: '센서', ble: '블루투스', motor: '모터 제어', power: '전원', gnd: '공통 GND',
 };
 
-const C = { red: 0xd32f2f, orange: 0xf07c1b, black: 0x22262a, yellow: 0xe8b800, green: 0x2e9b4f, blue: 0x2674d9, purple: 0x8647c7, gray: 0x9aa4ab };
+const C = { teal: 0x0c9aa8, red: 0xd32f2f, orange: 0xf07c1b, black: 0x22262a, yellow: 0xe8b800, green: 0x2e9b4f, blue: 0x2674d9, purple: 0x8647c7, gray: 0x9aa4ab };
 const w = (from, to, color, group, note, opt = {}) => ({ from, to, color: C[color], colorName: color, group, note, ...opt });
 
 export const wires = [
@@ -133,35 +118,19 @@ export const wires = [
   w('HM10.TXD', 'NUCLEO.D2 PA10', 'blue', 'ble', 'USART1_RX ← TXD'),
   w('HM10.VCC', 'PC.BLE', 'gray', 'ble', '무선 연결 (선 없음)', { wireless: true, fromCenter: true }),
 
-  w('NUCLEO.A0 PA0', 'TB.PWMA', 'purple', 'motor', 'TIM2_CH1, 왼쪽 PWM'),
-  w('NUCLEO.A2 PA4', 'TB.AIN2', 'blue', 'motor', '왼쪽 방향'),
-  w('NUCLEO.A3 PB0', 'TB.AIN1', 'blue', 'motor', '왼쪽 방향'),
-  w('NUCLEO.A4 PC1', 'TB.BIN1', 'blue', 'motor', '오른쪽 방향'),
-  w('NUCLEO.A5 PC0', 'TB.BIN2', 'blue', 'motor', '오른쪽 방향'),
-  w('NUCLEO.A1 PA1', 'TB.PWMB', 'purple', 'motor', 'TIM2_CH2, 오른쪽 PWM'),
-  w('NUCLEO.D6 PB10', 'TB.STBY', 'blue', 'motor', '드라이버 켜기/끄기'),
-  w('TB.PWMA', 'RES.R1', 'purple', 'motor', '10kΩ 풀다운'),
-  w('TB.PWMB', 'RES.R2', 'purple', 'motor', '10kΩ 풀다운'),
-  w('TB.STBY', 'RES.R3', 'blue', 'motor', '10kΩ 풀다운'),
-  w('RES.G1', 'RES.G2', 'black', 'gnd', '풀다운 GND 연결'),
-  w('RES.G2', 'RES.G3', 'black', 'gnd', '풀다운 GND 연결'),
-  w('RES.G3', 'RAIL.GND-6', 'black', 'gnd', '풀다운 GND'),
-  w('TB.VCC', 'RAIL.3V3-4', 'orange', 'motor', '드라이버 논리 전원 3.3V'),
-  w('TB.AO1', 'ML.1', 'gray', 'motor', '왼쪽 모터', { thick: 1.4 }),
-  w('TB.AO2', 'ML.2', 'gray', 'motor', '왼쪽 모터', { thick: 1.4 }),
-  w('TB.BO1', 'MR.1', 'gray', 'motor', '오른쪽 모터', { thick: 1.4 }),
-  w('TB.BO2', 'MR.2', 'gray', 'motor', '오른쪽 모터', { thick: 1.4 }),
 
   w('BAT.+', 'JETSON.BAT+', 'red', 'power', '기존 AGV 배선 유지', { thick: 1.6 }),
   w('BAT.-', 'JETSON.BAT-', 'black', 'gnd', '기존 AGV 배선 유지', { thick: 1.6 }),
-  w('JETSON.12VCC', 'FUSE.IN', 'red', 'power', '확장보드 12VCC 분기, 20AWG 이상', { thick: 1.6 }),
-  w('FUSE.OUT', 'TB.VM', 'red', 'power', '모터 전원, 20AWG 이상', { thick: 1.6 }),
-  w('JETSON.GND', 'TB.GND-M', 'black', 'gnd', '모터 GND, 20AWG 이상', { thick: 1.6 }),
+  w('JETSON.P2 SDA', 'NUCLEO.PC9 (CN10-1)', 'blue', 'motor', 'I2C3_SDA, PCA9685(0x60) 제어, MPU6050과 브레드보드에서 분기', { shared: true }),
+  w('JETSON.P2 SCL', 'NUCLEO.D7 PA8', 'teal', 'motor', 'I2C3_SCL, PCA9685(0x60) 제어, MPU6050과 브레드보드에서 분기', { shared: true }),
+  w('JETSON.H2-1', 'ML.1', 'gray', 'motor', '기존 배선 유지 (확장보드 H2)', { thick: 1.4 }),
+  w('JETSON.H2-2', 'ML.2', 'gray', 'motor', '기존 배선 유지 (확장보드 H2)', { thick: 1.4 }),
+  w('JETSON.H3-1', 'MR.1', 'gray', 'motor', '기존 배선 유지 (확장보드 H3)', { thick: 1.4 }),
+  w('JETSON.H3-2', 'MR.2', 'gray', 'motor', '기존 배선 유지 (확장보드 H3)', { thick: 1.4 }),
   w('JETSON.USB-A 2', 'NUCLEO.USB (CN1)', 'gray', 'power', 'STM32 전원, USB Mini 5핀 케이블', { thick: 1.7 }),
   w('NUCLEO.3V3 (CN6-4)', 'RAIL.3V3-1', 'orange', 'power', '3.3V 레일'),
   w('NUCLEO.5V (CN6-5)', 'RAIL.5V-1', 'red', 'power', '5V 레일'),
   w('NUCLEO.GND (CN6-6)', 'RAIL.GND-7', 'black', 'gnd', 'GND 레일'),
-  w('TB.GND-S', 'RAIL.GND-8', 'black', 'gnd', '드라이버 신호 GND'),
 ];
 
 // 존재하지 않는 핀과 STM32 핀 중복을 찾습니다.
@@ -173,7 +142,7 @@ export function validate() {
       const i = end.indexOf('.');
       const m = end.slice(0, i), p = end.slice(i + 1);
       if (!modules[m] || !modules[m].pins[p]) errors.push(`없는 핀: ${end}`);
-      if (m === 'NUCLEO' || m === 'RAIL') (used[end] ??= []).push(x);
+      if ((m === 'NUCLEO' || m === 'RAIL') && !x.shared) (used[end] ??= []).push(x);
     }
   }
   for (const [k, v] of Object.entries(used)) if (v.length > 1) errors.push(`핀 중복: ${k}`);
