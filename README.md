@@ -748,9 +748,10 @@ python -m http.server 8765 --bind 127.0.0.1 --directory docs/wiring-3d
 ![실제 AGV 연결 위치](docs/wiring-3d/wiring-agv-real-i2c.png)
 
 - STM32가 JETANK 확장보드의 PCA9685(I2C 주소 0x60)에 명령해 내장 TB6612FNG로 모터를 구동하는 방식입니다.
-- OLED 커넥터(3V3·GND·SDA·SCL)의 SDA·SCL·GND만 STM32의 PC9·PA8·GND에 연결하고, 3V3은 연결하지 않습니다.
+- OLED 커넥터(3V3·GND·SDA·SCL)의 SDA·SCL만 STM32의 PC9·PA8에 연결합니다. 3V3과 GND는 연결하지 않습니다.
+- GND는 STM32와 Jetson을 잇는 USB 케이블로 공통 연결됩니다. 이 USB 케이블이 빠지면 I2C 기준 전압이 사라지므로 USB를 먼저 연결하고 나중에 뺍니다.
 - 외부 모터 드라이버, 인라인 퓨즈, 12VCC 납땜이 필요 없습니다. STM32 전원은 Jetson USB 공급 방식을 유지합니다.
-- 커넥터 규격에 맞는 4핀 케이블이 필요하며, 같은 I2C를 쓰는 Jetson의 모터·OLED 프로그램을 꺼야 합니다.
+- 커넥터 규격에 맞는 케이블이 필요하며, 같은 I2C를 쓰는 Jetson의 모터·OLED 프로그램을 꺼야 합니다.
 - STM32 선이나 전원이 빠지면 모터가 마지막 출력을 유지할 수 있으므로, 궤도를 띄운 상태에서 시험합니다.
 - 실제 AGV 사진은 AGV 키트 검수 자료의 사진을 사용했습니다.
 
