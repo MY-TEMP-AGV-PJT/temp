@@ -1,0 +1,116 @@
+# 상위 Issue 본문의 "## 작업" 목록을 항목마다 sub-issue로 만들어 연결합니다.
+# - Issue를 만들거나 본문을 고치면 자동으로 실행됩니다.
+# - 이미 같은 이름의 sub-issue가 있으면 다시 만들지 않습니다.
+# - Actions 탭에서 수동 실행(dry_run)으로 만들 목록만 미리 볼 수 있습니다.
+name: Sub-issue 자동 생성
+
+on:
+  issues:
+    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: '처리할 상위 Issue 번호'
+        required: true
+      dry_run:
+        description: '생성하지 않고 만들 목록만 출력'
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+
+concurrency:
+  group: sub-issues-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: false
+
+jobs:
+  create-sub-issues:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const number = Number(process.env.ISSUE_NUMBER);
+            const dryRun = process.env.DRY_RUN === 'true';
+
+            const { data: parent } = await github.rest.issues.get({ owner, repo, issue_number: number });
+            const body = (parent.body || '').replace(/\r\n/g, '\n');
+
+            // "## 제목" 단위로 본문을 나눕니다.
+            const sections = {};
+            let current = null;
+            for (const line of body.split('\n')) {
+              const heading = line.match(/^##\s+(.+?)\s*$/);
+              if (heading) {
+                current = heading[1].trim();
+                sections[current] = [];
+              } else if (current) {
+                sections[current].push(line);
+              }
+            }
+
+            // "## 작업" 또는 "## 세부 구현" 아래의 최상위 목록(- 항목, - [ ] 항목)을 읽습니다.
+            const TASK_HEADINGS = ['작업', '세부 구현'];
+            const items = [];
+            for (const line of TASK_HEADINGS.flatMap((h) => sections[h] || [])) {
+              const m = line.match(/^[-*]\s+(?:\[[ xX]\]\s+)?(.+?)\s*$/);
+              if (!m) continue;
+              const text = m[1];
+              if (/^#\d+$/.test(text)) continue; // 이미 Issue 참조인 항목은 제외
+              items.push(text);
+            }
+            if (items.length === 0) {
+              core.info('작업 목록이 없어 종료합니다.');
+              return;
+            }
+
+            // 이미 연결된 sub-issue는 제목의 [W1][1.1.1] 부분을 빼고 비교합니다.
+            const existing = await github.paginate(
+              'GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues',
+              { owner, repo, issue_number: number, per_page: 100 },
+            );
+            const strip = (t) => t.replace(/^(\[[^\]]*\])+\s*/, '').trim();
+            const have = new Set(existing.map((i) => strip(i.title)));
+
+            // 상위 제목이 [W1][1.1] 형식이면 하위는 [W1][1.1.1], [W1][1.1.2] ...
+            const prefix = parent.title.match(/^\[(W\d+)\]\[([\d.]+)\]/);
+            const schedule = (sections['일정·담당'] || []).join('\n').trim();
+
+            for (const [i, text] of items.entries()) {
+              if (have.has(text)) {
+                core.info(`건너뜀(이미 있음): ${text}`);
+                continue;
+              }
+              const title = prefix ? `[${prefix[1]}][${prefix[2]}.${i + 1}] ${text}` : text;
+              const childBody = [`상위 작업: #${number}`, schedule && `\n## 일정·담당\n${schedule}`]
+                .filter(Boolean)
+                .join('\n');
+
+              if (dryRun) {
+                core.info(`[dry-run] 생성 예정: ${title}`);
+                continue;
+              }
+
+              const { data: child } = await github.rest.issues.create({
+                owner,
+                repo,
+                title,
+                body: childBody,
+                assignees: parent.assignees.map((a) => a.login),
+                labels: parent.labels.map((l) => (typeof l === 'string' ? l : l.name)),
+                milestone: parent.milestone ? parent.milestone.number : undefined,
+              });
+              await github.request('POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues', {
+                owner,
+                repo,
+                issue_number: number,
+                sub_issue_id: child.id,
+              });
+              core.info(`생성: #${child.number} ${title}`);
+            }
